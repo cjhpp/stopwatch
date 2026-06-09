@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHRONOMÈTRE</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Cormorant+SC:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #f5efe6;
+      background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(214,163,107,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 80%, rgba(180,120,60,0.08) 0%, transparent 60%);
+      font-family: 'Cormorant Garamond', 'Georgia', serif;
+    }
+
+    .wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* 상단 브랜드 */
+    .brand {
+      text-align: center;
+      margin-bottom: 2px;
+    }
+
+    .brand-name {
+      font-family: 'Cormorant SC', serif;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.55em;
+      color: #7a5c38;
+      text-transform: uppercase;
+    }
+
+    .brand-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.65rem;
+      font-style: italic;
+      letter-spacing: 0.2em;
+      color: #b08050;
+      margin-top: 2px;
+    }
+
+    /* 메인 카드 */
+    .card {
+      width: 420px;
+      background: #fdf6ec;
+      border: 1px solid #d4a96a;
+      padding: 52px 56px 44px;
+      position: relative;
+      margin-top: 20px;
+    }
+
+    /* 모서리 장식 */
+    .card::before,
+    .card::after,
+    .corner-bl,
+    .corner-br {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+    }
+
+    .card::before {
+      top: 8px; left: 8px;
+      border-top: 1px solid #c8963c;
+      border-left: 1px solid #c8963c;
+    }
+
+    .card::after {
+      top: 8px; right: 8px;
+      border-top: 1px solid #c8963c;
+      border-right: 1px solid #c8963c;
+    }
+
+    .corner-bl {
+      bottom: 8px; left: 8px;
+      border-bottom: 1px solid #c8963c;
+      border-left: 1px solid #c8963c;
+    }
+
+    .corner-br {
+      bottom: 8px; right: 8px;
+      border-bottom: 1px solid #c8963c;
+      border-right: 1px solid #c8963c;
+    }
+
+    /* 타이틀 */
+    .title {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .title h1 {
+      font-family: 'Cormorant SC', serif;
+      font-size: 0.8rem;
+      font-weight: 400;
+      letter-spacing: 0.5em;
+      color: #7a5c38;
+      text-transform: uppercase;
+    }
+
+    .title-rule {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .title-rule::before,
+    .title-rule::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, #c8963c, transparent);
+    }
+
+    .title-diamond {
+      width: 5px;
+      height: 5px;
+      background: #c8963c;
+      transform: rotate(45deg);
+    }
+
+    /* 시간 디스플레이 */
+    .display-area {
+      text-align: center;
+      padding: 28px 0 24px;
+      border-top: 1px solid rgba(200,150,60,0.25);
+      border-bottom: 1px solid rgba(200,150,60,0.25);
+      margin-bottom: 36px;
+      position: relative;
+    }
+
+    .display-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.6rem;
+      font-style: italic;
+      letter-spacing: 0.35em;
+      color: #b08050;
+      margin-bottom: 12px;
+    }
+
+    #time-hms {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 5.2rem;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      color: #3d2b10;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      display: block;
+    }
+
+    /* 버튼 영역 */
+    .buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+
+    button {
+      font-family: 'Cormorant SC', serif;
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      padding: 11px 22px;
+      border: none;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    #btn-start {
+      background: #c8963c;
+      color: #fdf6ec;
+      min-width: 110px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #btn-start::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background 0.2s;
+    }
+
+    #btn-start:hover::after {
+      background: rgba(255,255,255,0.1);
+    }
+
+    #btn-start.running {
+      background: #3d2b10;
+      color: #d4a96a;
+    }
+
+    #btn-lap {
+      background: transparent;
+      color: #7a5c38;
+      border: 1px solid #c8963c;
+    }
+
+    #btn-lap:hover:not(:disabled) {
+      background: rgba(200,150,60,0.1);
+    }
+
+    #btn-lap:disabled {
+      border-color: #d8c9b0;
+      color: #c4aa88;
+      cursor: not-allowed;
+    }
+
+    #btn-reset {
+      background: transparent;
+      color: #9e7d52;
+      border: 1px solid transparent;
+    }
+
+    #btn-reset:hover {
+      border-color: #d8c9b0;
+      color: #7a5c38;
+    }
+
+    /* 랩 구분선 */
+    .laps-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .laps-header.visible {
+      opacity: 1;
+    }
+
+    .laps-header span {
+      font-family: 'Cormorant SC', serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.4em;
+      color: #b08050;
+    }
+
+    .laps-header::before,
+    .laps-header::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(200,150,60,0.3);
+    }
+
+    /* 랩 리스트 */
+    .laps {
+      max-height: 200px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #d4a96a transparent;
+    }
+
+    .laps::-webkit-scrollbar { width: 3px; }
+    .laps::-webkit-scrollbar-thumb {
+      background: #d4a96a;
+      border-radius: 2px;
+    }
+
+    .lap-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 9px 4px;
+      border-bottom: 1px solid rgba(200,150,60,0.12);
+      transition: background 0.2s;
+    }
+
+    .lap-item:last-child { border-bottom: none; }
+
+    .lap-item:hover { background: rgba(200,150,60,0.05); }
+
+    .lap-num {
+      font-family: 'Cormorant SC', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: #b08050;
+      width: 50px;
+    }
+
+    .lap-split {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: #3d2b10;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+    }
+
+    .lap-total {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.85rem;
+      font-style: italic;
+      color: #9e7d52;
+      font-variant-numeric: tabular-nums;
+      width: 90px;
+      text-align: right;
+    }
+
+    .lap-item.fastest .lap-split { color: #7a5c38; font-weight: 500; }
+    .lap-item.fastest .lap-split::after {
+      content: ' ◆';
+      font-size: 0.5rem;
+      color: #c8963c;
+      vertical-align: middle;
+    }
+
+    .lap-item.slowest .lap-split { color: #a06030; }
+
+    /* 하단 서명 */
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .footer-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.6rem;
+      font-style: italic;
+      letter-spacing: 0.25em;
+      color: #c4aa88;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="brand">
+      <div class="brand-name">Maison de Luxe</div>
+      <div class="brand-tagline">Paris, depuis 1837</div>
+    </div>
+
+    <div class="card">
+      <div class="corner-bl"></div>
+      <div class="corner-br"></div>
+
+      <div class="title">
+        <h1>Chronomètre</h1>
+        <div class="title-rule"><div class="title-diamond"></div></div>
+      </div>
+
+      <div class="display-area">
+        <div class="display-label">temps écoulé</div>
+        <span id="time-hms">00:00.00</span>
+      </div>
+
+      <div class="buttons">
+        <button id="btn-start">Départ</button>
+        <button id="btn-lap" disabled>Tour</button>
+        <button id="btn-reset">Réinitialiser</button>
+      </div>
+
+      <div class="laps-header" id="laps-header">
+        <span>Tours</span>
+      </div>
+      <div class="laps" id="laps"></div>
+    </div>
+
+    <div class="footer">
+      <div class="footer-text">L'art de maîtriser le temps</div>
+    </div>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsed = 0;
+    let timerID = null;
+    let running = false;
+    let lapTimes = [];
+    let lapBase = 0;
+
+    const display = document.getElementById('time-hms');
+    const btnStart = document.getElementById('btn-start');
+    const btnLap = document.getElementById('btn-lap');
+    const btnReset = document.getElementById('btn-reset');
+    const lapsEl = document.getElementById('laps');
+    const lapsHeader = document.getElementById('laps-header');
+
+    function formatTime(ms) {
+      const min = Math.floor(ms / 60000);
+      const sec = Math.floor((ms % 60000) / 1000);
+      const cs = Math.floor((ms % 1000) / 10);
+      return `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${String(cs).padStart(2,'0')}`;
+    }
+
+    function tick() {
+      elapsed = Date.now() - startTime;
+      display.textContent = formatTime(elapsed);
+    }
+
+    btnStart.addEventListener('click', () => {
+      if (!running) {
+        startTime = Date.now() - elapsed;
+        timerID = setInterval(tick, 10);
+        running = true;
+        btnStart.textContent = 'Arrêt';
+        btnStart.classList.add('running');
+        btnLap.disabled = false;
+      } else {
+        clearInterval(timerID);
+        running = false;
+        btnStart.textContent = 'Reprendre';
+        btnStart.classList.remove('running');
+        btnLap.disabled = true;
+      }
+    });
+
+    btnLap.addEventListener('click', () => {
+      const lapTime = elapsed - lapBase;
+      lapTimes.push({ split: lapTime, total: elapsed });
+      lapBase = elapsed;
+      renderLaps();
+    });
+
+    btnReset.addEventListener('click', () => {
+      clearInterval(timerID);
+      running = false;
+      elapsed = 0;
+      lapBase = 0;
+      lapTimes = [];
+      display.textContent = '00:00.00';
+      btnStart.textContent = 'Départ';
+      btnStart.classList.remove('running');
+      btnLap.disabled = true;
+      lapsEl.innerHTML = '';
+      lapsHeader.classList.remove('visible');
+    });
+
+    function renderLaps() {
+      lapsHeader.classList.toggle('visible', lapTimes.length > 0);
+
+      if (lapTimes.length < 2) {
+        lapsEl.innerHTML = '';
+        lapTimes.forEach((lap, i) => {
+          const el = document.createElement('div');
+          el.className = 'lap-item';
+          el.innerHTML = `<span class="lap-num">No. ${String(i+1).padStart(2,'0')}</span><span class="lap-split">${formatTime(lap.split)}</span><span class="lap-total">${formatTime(lap.total)}</span>`;
+          lapsEl.prepend(el);
+        });
+        return;
+      }
+
+      const splits = lapTimes.map(l => l.split);
+      const min = Math.min(...splits);
+      const max = Math.max(...splits);
+
+      lapsEl.innerHTML = '';
+      [...lapTimes].reverse().forEach((lap, ri) => {
+        const i = lapTimes.length - 1 - ri;
+        const el = document.createElement('div');
+        el.className = 'lap-item';
+        if (lap.split === min) el.classList.add('fastest');
+        else if (lap.split === max) el.classList.add('slowest');
+        el.innerHTML = `<span class="lap-num">No. ${String(i+1).padStart(2,'0')}</span><span class="lap-split">${formatTime(lap.split)}</span><span class="lap-total">${formatTime(lap.total)}</span>`;
+        lapsEl.appendChild(el);
+      });
+    }
+  </script>
+</body>
+</html>
